@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>타이타닉 데이터 분석 실습</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+
+:root{--ink:#181d26;--body:#333840;--muted:#5a5f68;--hair:#dddddd;--soft:#f8fafc;--bg:#f1f2f4;--acc:#181d26;--soft-acc:#eef0f3}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font-family:"Pretendard","Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all;line-height:1.5}
+h1,h2,h3,p{margin:0}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px 80px}
+header{padding:28px 0 16px}
+header h1{font-size:28px;font-weight:750;color:var(--ink);letter-spacing:-.02em}
+header p{margin-top:6px;font-size:15px;color:var(--muted)}
+.rules{margin-top:14px;padding:14px 16px;border-radius:12px;background:#fff;border:1px solid var(--hair)}
+.rules summary{cursor:pointer;font-weight:700;color:var(--ink);font-size:15px}
+.rules ol{margin:10px 0 0;padding-left:20px;font-size:15px}
+.rules li+li{margin-top:4px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid var(--hair);background:#fff;color:var(--ink);font-size:15px;font-weight:600}
+nav button b{display:inline-grid;place-items:center;min-width:22px;padding:0 5px;height:22px;border-radius:6px;background:var(--c);color:#fff;font-size:12px}
+nav button[aria-selected="true"]{background:var(--c);border-color:var(--c);color:#fff}
+nav button[aria-selected="true"] b{background:#fff;color:var(--c)}
+.mod{display:none}
+.mod.on{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0 22px;align-items:start}
+.mod .mhead{grid-column:1/-1}
+.mbody{min-width:0}
+.flow{position:sticky;top:var(--navh,64px);max-height:calc(100vh - var(--navh,64px) - 12px);overflow:auto;padding:16px 14px 18px;border-radius:14px;background:#fff;border:1px solid var(--hair);scrollbar-width:thin}
+.flow .f-top{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--acc);margin-bottom:12px}
+.flow ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.flow li{position:relative;padding-left:44px;min-height:46px}
+.flow li::before{content:"";position:absolute;left:16px;top:34px;bottom:2px;width:2px;background:var(--soft-acc)}
+.flow li:last-child::before{display:none}
+.flow .f-dot{position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--soft-acc);color:var(--acc);display:grid;place-items:center;font-size:13px;font-weight:800;border:2px solid var(--acc)}
+.flow .f-dot svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.flow li.key .f-dot{background:var(--acc);color:#fff}
+.flow .f-node{display:block;width:100%;text-align:left;border:0;background:none;padding:5px 0 14px;color:var(--ink);cursor:pointer;font:inherit}
+.flow .f-node:hover .f-t{text-decoration:underline;text-underline-offset:3px}
+.flow .f-t{display:block;font-size:14.5px;font-weight:750;line-height:1.3}
+.flow .f-s{display:block;margin-top:2px;font-size:12.5px;color:var(--muted);line-height:1.35}
+.flow .f-w{display:inline-block;margin-top:4px;padding:1px 7px;border-radius:5px;font-size:11px;font-weight:800;background:var(--soft);border:1px solid var(--hair);color:var(--muted)}
+.flow .f-w.work{background:#181d26;color:#fff;border-color:#181d26}
+.flow li.grp{min-height:0;padding:2px 0 10px 44px}
+.flow li.grp span{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--acc);color:#fff;font-size:11.5px;font-weight:800}
+.flow li.grp::before{top:0}
+.flow .f-split{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px 0 14px}
+.flow .f-split div{padding:7px 8px;border-radius:9px;font-size:12.5px;font-weight:700;line-height:1.3;text-align:center;border:1.5px solid}
+.flow .f-split .ok{border-color:#1f7a3a;color:#14532d;background:#e7f5ec}
+.flow .f-split .no{border-color:#c2410c;color:#9a3412;background:#fdeee6}
+.flow .f-split small{display:block;font-weight:600;font-size:11.5px;opacity:.85}
+.flow li.end .f-dot{border-radius:10px}
+.flow li.end .f-t{color:var(--acc)}
+@media (max-width:900px){.mod.on{display:block}.flow{position:static;max-height:none;margin-bottom:16px}.flow ol{flex-direction:row;overflow-x:auto;gap:0;padding-bottom:4px}.flow li{flex:0 0 150px;padding:42px 10px 0 0;min-height:0}.flow li::before{left:36px;right:0;top:16px;bottom:auto;width:auto;height:2px}.flow li.grp{flex:0 0 auto;padding:42px 10px 0 0}.flow li.grp::before{top:16px}.flow .f-split{width:200px}}
+.mhead{margin:14px 0 18px;padding:18px 20px;border-radius:14px;background:var(--acc);color:#fff}
+.mhead h2{font-size:22px;font-weight:700}
+.mhead p{margin-top:4px;font-size:15px;opacity:.9}
+.sec{margin:26px 0 10px;font-size:14px;font-weight:700;color:var(--acc);letter-spacing:.02em}
+.card{margin-bottom:14px;border-radius:14px;background:#fff;border:1px solid var(--hair);overflow:hidden}
+.ch{display:flex;align-items:center;gap:10px;padding:12px 14px 10px;flex-wrap:wrap}
+.ch .id{padding:2px 10px;border-radius:999px;background:var(--acc);color:#fff;font-size:13px;font-weight:700}
+.ch h3{font-size:16px;font-weight:700;color:var(--ink);flex:1;min-width:160px}
+.ch .where{font-size:13px;color:var(--muted);padding:2px 8px;border-radius:6px;background:var(--soft)}
+.cp{margin-left:auto;padding:8px 16px;border-radius:9px;border:0;background:var(--acc);color:#fff;font-size:14px;font-weight:700;min-width:76px}
+.cp.done{background:#1f7a3a}
+pre{margin:0;padding:14px 16px 16px;background:var(--soft);border-top:1px solid var(--hair);white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;font-family:inherit;font-size:15.5px;line-height:1.65;color:var(--ink)}
+pre .ph{background:#fff3c4;border-radius:4px;padding:0 2px;color:#7a5600;font-weight:600}
+.tip{padding:0 16px 12px;font-size:13.5px;color:var(--muted);background:var(--soft)}
+.note{margin:0 0 14px;padding:14px 16px;border-radius:12px;background:var(--soft-acc);font-size:15px;color:var(--ink)}
+.demo .cp{display:none}
+.demo{opacity:.92}
+.bwrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:14px 16px 16px;border-top:1px solid var(--hair);background:var(--soft)}
+.bld{display:flex;flex-direction:column;gap:10px;min-width:0}
+.bld label,.bld .b-label{font-size:14px;font-weight:700;color:var(--ink)}
+.bld input{width:100%;padding:10px 12px;border:1.5px solid var(--hair);border-radius:9px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
+.bld input:focus{outline:none;border-color:var(--acc)}
+.bld .b-rows{display:flex;flex-direction:column;gap:8px}
+.bld .b-row{display:grid;grid-template-columns:26px 1fr 40px;gap:8px;align-items:center}
+.bld .b-no{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.bld .b-del{height:40px;border:1.5px solid var(--hair);border-radius:9px;background:#fff;color:var(--muted);font-size:16px}
+.bld .b-acts{display:flex;gap:8px;flex-wrap:wrap}
+.bld .b-acts button{padding:9px 14px;border-radius:9px;border:1.5px solid var(--acc);background:#fff;color:var(--acc);font-size:14px;font-weight:700}
+.bld .b-acts .b-add{background:var(--acc);color:#fff}
+.bld .b-chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.bld .b-chips span{font-size:13px;color:var(--muted);margin-right:2px}
+.bld .b-chips button{padding:6px 11px;border-radius:999px;border:1px solid var(--hair);background:#fff;font-size:13.5px;color:var(--ink)}
+.bout{display:flex;flex-direction:column;gap:10px;min-width:0}
+.bout .b-label{font-size:14px;font-weight:700;color:var(--ink)}
+.bout pre{flex:1;border:1px solid var(--hair);border-radius:10px;background:#fff;min-height:160px}
+.bout .cp{margin-left:0;align-self:stretch;padding:12px}
+@media (max-width:700px){.bwrap{grid-template-columns:1fr}}
+.grow{padding:14px 16px 16px;border-top:1px solid var(--hair);background:var(--soft);display:flex;flex-direction:column;gap:12px}
+.g-chips{display:flex;gap:6px;flex-wrap:wrap}
+.g-chips button{padding:5px 12px;border-radius:999px;border:1.5px solid var(--hair);background:#fff;font-size:13.5px;font-weight:700;color:var(--muted)}
+.g-chips button.on{border-color:transparent;background:var(--tg);color:var(--tc)}
+.g-desc{font-size:15px;color:var(--ink)}
+.g-desc b{color:var(--acc)}
+.g-fields{display:flex;flex-direction:column;gap:8px}
+.g-f{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center}
+.g-f span{padding:4px 10px;border-radius:7px;font-size:13px;font-weight:700;background:var(--tg);color:var(--tc);white-space:nowrap;min-width:84px;text-align:center}
+.g-f input{width:100%;padding:9px 12px;border:1.5px solid var(--hair);border-radius:9px;font:inherit;font-size:15.5px;color:var(--ink);background:#fff}
+.g-f input:focus{outline:none;border-color:var(--acc)}
+.g-out{padding:14px 16px;border:1px solid var(--hair);border-radius:10px;background:#fff;font-size:16px;line-height:1.85;color:var(--ink)}
+.g-out mark{padding:2px 3px;border-radius:4px;background:var(--tg);color:var(--ink)}
+.g-out mark i{font-style:normal;font-size:11px;font-weight:800;color:var(--tc);margin-right:4px;vertical-align:1px;user-select:none}
+.g-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+.g-meta b{color:var(--ink);font-variant-numeric:tabular-nums}
+.g-nav{display:flex;gap:8px;flex-wrap:wrap}
+.g-nav button{padding:10px 16px;border-radius:9px;border:1.5px solid var(--acc);background:#fff;color:var(--acc);font-size:14.5px;font-weight:700}
+.g-nav .g-next{background:var(--acc);color:#fff}
+.g-nav .g-copy{margin-left:auto}
+.card{scroll-margin-top:120px}
+.dlbtn{margin-left:auto;padding:8px 16px;border-radius:9px;background:var(--acc);color:#fff;font-size:14px;font-weight:700;text-decoration:none;min-width:76px;text-align:center}
+.dlbtn::before{content:'↓ '}
+.dlbtn.ext::before{content:'↗ '}
+.pshots{display:grid;gap:12px;padding:12px 16px 14px;border-top:1px solid var(--hair);background:var(--soft)}
+.pshots.two{grid-template-columns:1fr 1fr}
+.pshots figure{margin:0;display:flex;flex-direction:column;gap:6px}
+.pshots a{display:block;border:1px solid var(--hair);border-radius:10px;overflow:hidden;background:#111;cursor:zoom-in}
+.pshots:not(.two) a{max-width:420px}
+.pshots img{display:block;width:100%;height:auto}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(10,12,16,.86);display:none;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:100%;max-height:100%;border-radius:8px;background:#111}
+.pshots figcaption{font-size:13px;color:var(--muted)}
+@media (max-width:600px){.pshots.two{grid-template-columns:1fr}}
+.shots{display:grid;gap:12px;padding:14px 16px 0;border-top:1px solid var(--hair);background:var(--soft)}
+.shots.two{grid-template-columns:1fr 1fr}
+.shots figure{margin:0;display:flex;flex-direction:column;gap:6px}
+.shots .shot{position:relative;width:100%;border:1px solid var(--hair);border-radius:10px;background:#fff;overflow:hidden}
+.shots:not(.two) .shot{max-width:520px}
+.shots img{display:block;width:100%;height:auto}
+.shots .hl{position:absolute;border:3px solid #e5372b;border-radius:8px;box-shadow:0 0 0 3px rgba(229,55,43,.18);pointer-events:none}
+.shots .hl b{position:absolute;left:-3px;bottom:calc(100% + 4px);padding:2px 8px;border-radius:6px;background:#e5372b;color:#fff;font-size:12.5px;font-weight:700;white-space:nowrap;line-height:1.5}
+.shots .hl.below b{bottom:auto;top:calc(100% + 4px)}
+.shots .hl.right b{left:auto;right:-3px}
+.shots.wide .shot{max-width:none}
+.shots .hl.left b{left:auto;right:calc(100% + 6px);bottom:auto;top:2px}
+.shots .hl.no{border:3px dashed #8a8f98;box-shadow:none}
+.shots .hl.no b{background:#5a5f68}
+.shots figcaption{order:-1;font-size:13.5px;font-weight:700;color:var(--ink)}
+@media (max-width:640px){.shots.two{grid-template-columns:1fr}}
+.vwrap{display:flex;flex-direction:column;gap:10px;padding:14px 16px 10px;border-top:1px solid var(--hair);background:var(--soft)}
+.vf{display:grid;grid-template-columns:190px 1fr;gap:4px 10px;align-items:center}
+.vf span{font-size:14px;font-weight:700;color:var(--ink)}
+.vf input{width:100%;padding:10px 12px;border:1.5px solid var(--hair);border-radius:9px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
+.vf input:focus{outline:none;border-color:var(--acc)}
+.vf .vwarn{grid-column:2;font-style:normal;font-size:13px;color:#b42318}
+.vf .vwarn:empty{display:none}
+@media (max-width:560px){.vf{grid-template-columns:1fr}.vf .vwarn{grid-column:1}}
+pre .ph.var.set{background:#dff3e4;color:#14532d}
+@media (max-width:560px){.g-f{grid-template-columns:1fr}.g-f span{justify-self:start}.g-nav .g-copy{margin-left:0}}
+footer{margin-top:30px;font-size:13px;color:var(--muted);text-align:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);padding:10px 18px;border-radius:999px;background:var(--ink);color:#fff;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media (min-width:700px){nav{flex-wrap:wrap;overflow:visible}}
+@media (max-width:560px){header h1{font-size:23px}.ch h3{min-width:100%;order:3}.cp{margin-left:auto}pre{font-size:15px}}
+
+/* ===== 이 수업에서 더한 것 ===== */
+.me{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.me label{font-size:14px;font-weight:700;color:var(--ink)}
+.me input{width:200px;padding:9px 12px;border:1.5px solid var(--hair);border-radius:9px;font:inherit;font-size:15.5px;background:#fff;color:var(--ink)}
+.me small{font-size:13px;color:var(--muted)}
+.me .dl{margin-left:auto;padding:9px 14px;border-radius:9px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font-size:14px;font-weight:700}
+.inb{padding:14px 16px 16px;border-top:1px solid var(--hair);background:var(--soft);display:flex;flex-direction:column;gap:10px}
+.guide{font-size:14.5px;color:var(--ink)}
+.guide b{color:var(--acc)}
+.fld{display:grid;grid-template-columns:150px 1fr;gap:6px 10px;align-items:center}
+.fld>span{font-size:14px;font-weight:700;color:var(--ink)}
+.inb input[type=text],.inb input[type=number],.inb input[type=date],.inb textarea{width:100%;padding:10px 12px;border:1.5px solid var(--hair);border-radius:9px;font:inherit;font-size:15.5px;color:var(--ink);background:#fff}
+.inb textarea{min-height:92px;resize:vertical;line-height:1.6}
+.inb textarea.tall{min-height:200px}
+.inb textarea.code{font-family:"D2Coding","Consolas",monospace;font-size:13.5px;min-height:180px}
+.inb input:focus,.inb textarea:focus{outline:none;border-color:var(--acc)}
+.opt{display:flex;gap:6px;flex-wrap:wrap}
+.opt button{padding:7px 13px;border-radius:999px;border:1.5px solid var(--hair);background:#fff;font-size:14px;font-weight:700;color:var(--muted)}
+.opt button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.rowx{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:start;padding:10px;border-radius:10px;background:#fff;border:1px solid var(--hair)}
+.rowx .no{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:7px}
+.rowx .in{display:flex;flex-direction:column;gap:8px;min-width:0}
+.rowx .lab{font-size:12.5px;font-weight:700;color:var(--muted)}
+.sent{padding:12px 14px;border-radius:10px;background:#fff;border:1.5px solid var(--acc);font-size:16px;line-height:1.7;color:var(--ink)}
+.sent b{color:var(--acc)}
+.cats{display:flex;gap:6px;flex-wrap:wrap}
+.cats button{padding:6px 12px;border-radius:999px;border:1.5px solid var(--hair);background:#fff;font-size:13.5px;font-weight:700;color:var(--muted)}
+.cats button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.acts button{padding:7px 12px;border-radius:999px;border:1px solid var(--hair);background:#fff;font-size:14px;color:var(--ink)}
+.acts button.sel{border-color:var(--acc);background:var(--soft-acc);color:var(--acc);font-weight:700;box-shadow:0 0 0 2px var(--soft-acc)}
+.acts button.used{opacity:.38;text-decoration:line-through}
+.acts .nores{font-size:14px;color:var(--muted);padding:6px 2px}
+.own{display:flex;gap:8px}
+.own input{flex:1;min-width:0}
+.own button{padding:9px 14px;border-radius:9px;border:1.5px solid var(--acc);background:#fff;color:var(--acc);font-size:14px;font-weight:700;white-space:nowrap}
+.pick{padding:9px 12px;border-radius:9px;background:#fff;border:1.5px dashed var(--hair);font-size:14.5px;color:var(--muted)}
+.pick.on{border-color:var(--acc);border-style:solid;background:var(--soft-acc);color:var(--ink)}
+.pick b{color:var(--acc)}
+.axis{display:flex;justify-content:center;font-size:12.5px;font-weight:800;color:var(--muted);letter-spacing:.04em}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qcell{min-height:124px;padding:12px 12px 10px;border-radius:12px;border:1.5px solid var(--hair);background:#fff;display:flex;flex-direction:column;gap:8px;cursor:pointer;color:var(--ink)}
+.qcell h4{margin:0;font-size:14.5px;font-weight:750}
+.qcell.star{border-color:var(--acc);background:var(--soft-acc)}
+.qcell.star h4{color:var(--acc)}
+.quad.arm .qcell{border-style:dashed;border-color:var(--acc)}
+.quad.arm .qcell:hover{box-shadow:0 0 0 3px var(--soft-acc)}
+.egl{font-size:12.5px;font-weight:700;color:var(--muted)}
+.dlist{display:flex;gap:6px;flex-wrap:wrap;min-height:48px;padding:10px;border-radius:10px;border:1.5px dashed var(--hair);background:#fff}
+.dlist span{display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 10px;border-radius:999px;background:var(--soft-acc);border:1px solid var(--acc);font-size:14px;color:var(--ink)}
+.dlist i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:14px;cursor:pointer}
+.dlist i:hover{background:var(--hair);color:var(--ink)}
+.dlist em{font-style:normal;font-size:13px;color:var(--muted)}
+#actRows .rowx{margin-bottom:8px}
+.in.ar{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}
+.in.ar>input[data-k$="d"]{grid-column:1/-1}
+.qlist{display:flex;gap:6px;flex-wrap:wrap}
+.qlist span{display:inline-flex;align-items:center;gap:4px;padding:4px 6px 4px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--hair);font-size:14px}
+.qcell.star .qlist span{background:#fff}
+.qlist i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:var(--muted);font-size:14px}
+.qlist i:hover{background:var(--hair);color:var(--ink)}
+.qlist em{font-style:normal;font-size:13px;color:var(--muted)}
+.status{display:flex;gap:8px;flex-wrap:wrap}
+.status span{padding:5px 12px;border-radius:999px;font-size:13.5px;font-weight:700;background:#fff;border:1.5px solid var(--hair);color:var(--muted)}
+.status span.ok{border-color:#1f7a3a;background:#e7f5ec;color:#14532d}
+.status span.warn{border-color:#c2410c;background:#fdeee6;color:#9a3412}
+.md{font-family:"D2Coding","Consolas","Pretendard",monospace;font-size:14.5px}
+.cp:disabled,.btn:disabled{background:#c9ccd2;border-color:#c9ccd2;color:#fff;cursor:not-allowed}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{padding:10px 16px;border-radius:9px;border:1.5px solid var(--acc);background:var(--acc);color:#fff;font-size:14.5px;font-weight:700}
+.btn.line{background:#fff;color:var(--acc)}
+.branch{display:none}
+.branch.on{display:block}
+.verdict{padding:12px 14px;border-radius:10px;background:var(--soft-acc);font-size:15px;color:var(--ink)}
+.verdict:empty{display:none}
+.tpls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tpl{padding:10px;border-radius:12px;border:2px solid var(--hair);background:#fff;text-align:left;display:flex;flex-direction:column;gap:8px;color:var(--ink)}
+.tpl.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--soft-acc)}
+.tpl b{font-size:14.5px}
+.tpl small{font-size:12.5px;color:var(--muted);line-height:1.45}
+.thumb{height:118px;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.thumb i{display:block;border-radius:3px}
+.th-a{background:#fff;border:1px solid #dde}
+.th-a .hero{height:30px;background:#1e3a8a}
+.th-a .c3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.th-a .c3 i{height:24px;background:#e6ecfb}
+.th-a .c4{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.th-a .c4 i{height:16px;background:#1e3a8a;opacity:.75}
+.th-b{background:#f6efe2;flex-direction:row}
+.th-b .l{flex:0 0 34%;background:#c2410c;border-radius:6px}
+.th-b .r{flex:1;display:flex;flex-direction:column;gap:5px}.th-b .r i{height:13px;background:#fff}.th-b .r i:nth-child(odd){width:80%}
+.th-c{background:#0f1b33;align-items:center}
+.th-c .hero{height:14px;width:60%;background:#7be0c3}
+.th-c .ls{width:100%;display:flex;flex-direction:column;gap:5px}.th-c .ls i{height:11px;background:#22335a}
+.th-c .st{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;align-items:end;margin-top:auto}.th-c .st i{background:#7be0c3}
+.prevbox{border:1.5px solid var(--hair);border-radius:10px;overflow:hidden;background:#fff}
+.prevbox .pbar{display:flex;gap:6px;align-items:center;padding:8px 10px;background:var(--soft);border-bottom:1px solid var(--hair);font-size:13px;color:var(--muted)}
+.prevbox .pbar .opt{margin-left:auto}
+.prevbox .pbar .opt button{padding:4px 10px;font-size:12.5px}
+.prevbox iframe{display:block;width:100%;height:520px;border:0;margin:0 auto;background:#fff;transition:width .2s}
+.prevbox.empty iframe{display:none}
+.prevbox .none{display:none;padding:40px 16px;text-align:center;font-size:14.5px;color:var(--muted)}
+.prevbox.empty .none{display:block}
+.egs{display:flex;flex-direction:column;gap:6px}
+.egs button{text-align:left;padding:8px 12px;border-radius:9px;border:1px solid var(--hair);background:#fff;font-size:14.5px;color:var(--ink)}
+.egs button:hover{border-color:var(--acc)}
+.sub{font-size:13px;font-weight:800;color:var(--acc);letter-spacing:.02em}
+.tagc{display:inline-block;padding:1px 8px;border-radius:999px;background:#f4d35e;color:var(--ink);font-size:12px;font-weight:800;margin-left:6px;vertical-align:1px}
+@media (max-width:640px){.quad,.tpls{grid-template-columns:1fr}.fld{grid-template-columns:1fr}.me .dl{margin-left:0}}
+
+/* ===== 이 수업(KY-Vision AI 데이터분석)에서 더한 것 ===== */
+.base{padding:0 16px 12px;background:var(--soft);font-size:13.5px;color:var(--muted)}
+.base summary{cursor:pointer;font-weight:700;color:var(--acc);padding:2px 0}
+.base p{margin-top:6px;padding:10px 12px;border-radius:9px;background:#fff;border:1px solid var(--hair);color:var(--ink);font-size:14.5px;font-variant-numeric:tabular-nums}
+.card>pre+.base,.card>.inb+.base{padding-top:10px}
+.myq{white-space:pre-line}
+.status span[data-chk]{cursor:pointer;user-select:none}
+.hyp .in{gap:6px}
+.hyp .fld{grid-template-columns:110px 1fr}
+.pol{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid var(--hair);margin-bottom:8px}
+.pol b{font-size:14.5px;color:var(--ink)}
+.pol small{display:block;font-size:13px;color:var(--muted);font-weight:400}
+.verdict ul{margin:6px 0 0;padding-left:18px}
+.verdict li+li{margin-top:3px}
+@media (max-width:640px){.pol{grid-template-columns:1fr}.hyp .fld{grid-template-columns:1fr}}
+
+/* ===== 타이타닉 실습 페이지에서 더한 것 ===== */
+.base .bx{margin-top:6px;padding:10px 12px;border-radius:9px;background:#fff;border:1px solid var(--hair);overflow-x:auto}
+.inb>.base{padding:8px 0 0;background:none}
+table.bt{width:100%;border-collapse:collapse;font-size:14.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+table.bt th{text-align:left;font-size:13px;font-weight:700;color:var(--muted);padding:6px 10px;border-bottom:1.5px solid var(--hair);white-space:nowrap}
+table.bt td{padding:7px 10px;border-bottom:1px solid var(--hair);vertical-align:top}
+table.bt tr:last-child td{border-bottom:0}
+table.bt .n{text-align:right;white-space:nowrap}
+.bnote{margin-top:8px;font-size:14px;color:var(--muted)}
+.stepgo{font:inherit;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer;padding:4px 10px;border-radius:999px;border:1px solid var(--hair);background:#fff;color:var(--ink)}
+.stepgo:hover{border-color:var(--acc);color:var(--acc)}
+table.steps a,.tip a,.guide a{color:var(--acc);font-weight:700}
+.card .ch a.dlbtn{text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>타이타닉 데이터 분석 실습</h1>
+    <p>KY-Vision AI 데이터분석 과정 · 요청문을 <b>복사</b>해서 ChatGPT의 <b>같은 대화창</b>에 순서대로 붙여 넣습니다.</p>
+    <details class="rules" open>
+      <summary>수업 약속 세 가지</summary>
+      <ol>
+        <li>한 번에 모든 분석을 요청하지 않고, 단계별로 하나씩 요청하기</li>
+        <li>실제로 실행한 코드와 계산 근거를 확인하기</li>
+        <li>상관관계와 인과관계, 확인된 사실과 추측을 구분하기</li>
+      </ol>
+    </details>
+    <div class="me"><label for="myname">내 이름</label><input id="myname" type="text" data-k="name" maxlength="12" placeholder="예: 김하늘"><small>쓴 내용은 이 컴퓨터에 자동으로 저장됩니다</small><button type="button" class="dl" id="dlAll">↓ 내 기록 내려받기</button></div>
+  </header>
+  <nav id="tabs" role="tablist"></nav>
+  <main id="mods">
+<section class="mod" data-k="0" style="--acc:#181d26;--soft-acc:#eef0f3">
+<div class="mhead"><h2>시작 · 전체 절차와 실습 데이터</h2><p>가설을 먼저 세우고, AI에게 단계별로 분석을 요청해 실제로 실행한 코드와 계산 근거를 검증합니다.</p></div>
+<aside class="flow"><p class="f-top">시작 순서</p><ol><li class=""><span class="f-dot">1</span><button class="f-node" data-go="t-flow"><span class="f-t">전체 분석 절차</span><span class="f-s">여덟 단계</span></button></li><li class="key"><span class="f-dot">2</span><button class="f-node" data-go="t-data"><span class="f-t">실습 데이터</span><span class="f-s">train.csv</span><span class="f-w work">준비</span></button></li><li class="key"><span class="f-dot">3</span><button class="f-node" data-go="t-proj"><span class="f-t">프로젝트 만들기</span><span class="f-s">지침 넣기</span><span class="f-w work">준비</span></button></li></ol></aside>
+<div class="mbody">
+<p class="sec" style="margin-top:0">1 · 전체 분석 절차</p>
+<div class="card" id="t-flow"><div class="ch"><span class="id">절차</span><h3>아홉 단계와 부록으로 진행합니다</h3><span class="where">단계를 누르면 이동</span></div><div class="inb"><table class="bt steps"><thead><tr><th>단계</th><th>분석 절차</th><th>주요 작업</th></tr></thead><tbody><tr><td><button type="button" class="stepgo" data-tab="1" data-go="s011">STEP 01</button></td><td><b>가설 세우기</b></td><td>데이터 확인, 가설 세우기, 필요한 열 파악</td></tr><tr><td><button type="button" class="stepgo" data-tab="2" data-go="s021">STEP 02</button></td><td><b>데이터 개요 파악</b></td><td>열의 의미, 결측값, 이상값 확인</td></tr><tr><td><button type="button" class="stepgo" data-tab="2" data-go="s02a1">STEP 02-A</button></td><td><b>데이터 전처리</b></td><td>결측값 처리, 분석 기준 설정</td></tr><tr><td><button type="button" class="stepgo" data-tab="3" data-go="s03">STEP 03</button></td><td><b>AI 분석 결과 검증</b></td><td>실행 코드 확인, 재계산</td></tr><tr><td><button type="button" class="stepgo" data-tab="4" data-go="s04">STEP 04</button></td><td><b>성별 생존율 분석</b></td><td>막대그래프 시각화</td></tr><tr><td><button type="button" class="stepgo" data-tab="4" data-go="s05">STEP 05</button></td><td><b>객실 등급별 분석</b></td><td>막대그래프 및 인원수 비교</td></tr><tr><td><button type="button" class="stepgo" data-tab="4" data-go="s06">STEP 06</button></td><td><b>상관관계 분석</b></td><td>상관계수, 그룹별 비교, 해석</td></tr><tr><td><button type="button" class="stepgo" data-tab="5" data-go="s07d">STEP 07</button></td><td><b>대시보드 만들기</b></td><td>분석한 그래프를 한 화면에 모으기</td></tr><tr><td><button type="button" class="stepgo" data-tab="5" data-go="s08">STEP 08</button></td><td><b>분석 보고서</b></td><td>결과와 해석, 한계 정리</td></tr><tr><td><button type="button" class="stepgo" data-tab="6" data-go="s07">부록</button></td><td><b>분석 결과 재현</b></td><td>구글 코랩에서 코드 실행 (시간이 남을 때)</td></tr></tbody></table></div></div>
+<p class="sec">2 · 실습 데이터</p>
+<div class="card" id="t-data"><div class="ch"><span class="id">데이터</span><h3>train.csv</h3><span class="where">891행 · 12열 · 60KB</span><a class="dlbtn" href="feedback/train.csv" download="train.csv">내려받기</a></div><div class="inb"><p class="guide">먼저 <b>train.csv</b>를 내려받아 둡니다. STEP 01-1 요청을 보낸 뒤 ChatGPT가 파일을 올려 달라고 하면 이 파일을 대화창에 올립니다. 출처는 Kaggle 타이타닉 데이터셋입니다.</p></div></div>
+<p class="sec">3 · 프로젝트 만들기</p>
+<div class="card" id="t-proj"><div class="ch"><span class="id">프로젝트</span><h3>ChatGPT에 '데이터 분석' 프로젝트를 만듭니다</h3><span class="where">ChatGPT</span></div><div class="inb"><p class="guide"><b>1.</b> ChatGPT 왼쪽 메뉴에서 새 프로젝트를 만들고 이름을 <b>데이터 분석</b>으로 적습니다.<br><b>2.</b> 프로젝트의 지침 칸을 열고, 아래 지침을 복사해 붙여 넣은 뒤 저장합니다.<br><b>3.</b> 이후의 모든 요청은 이 프로젝트 안의 대화에서 보냅니다.</p></div></div>
+<div class="card" id="s00"><div class="ch"><span class="id">지침</span><h3>프로젝트 지침에 넣을 내용</h3><span class="where">프로젝트 지침 칸에 붙여 넣기</span><button type="button" class="cp" data-cp="s00">복사</button></div><pre data-p="s00"></pre><p class="tip">지침은 한 번만 넣으면 이 프로젝트의 모든 대화에 적용됩니다.</p></div>
+</div></section>
+<section class="mod" data-k="1" style="--acc:#5b2a86;--soft-acc:#f1e9f8">
+<div class="mhead"><h2>STEP 01 · 가설 세우기</h2><p>데이터를 먼저 확인하고, 분석으로 검증할 가설을 세운 뒤, 가설에 필요한 열을 파악합니다.</p></div>
+<aside class="flow"><p class="f-top">진행 순서</p><ol><li class=""><span class="f-dot">1</span><button class="f-node" data-go="s011"><span class="f-t">데이터 확인</span><span class="f-s">STEP 01-1</span></button></li><li class="key"><span class="f-dot">2</span><button class="f-node" data-go="hyp"><span class="f-t">가설 세우기</span><span class="f-s">STEP 01-2 · 직접 쓰기</span><span class="f-w work">가장 중요</span></button></li><li class="end"><span class="f-dot">3</span><button class="f-node" data-go="s013"><span class="f-t">필요한 열 파악하기</span><span class="f-s">STEP 01-3</span></button></li></ol></aside>
+<div class="mbody">
+<p class="sec" style="margin-top:0">STEP 01-1 · 데이터 확인</p>
+<div class="card" id="s011"><div class="ch"><span class="id">STEP 01-1</span><h3>데이터를 불러와 어떤 열이 있는지 확인합니다</h3><span class="where">새 대화</span><button type="button" class="cp" data-cp="s011">복사</button></div><pre data-p="s011"></pre><p class="tip"><b>새 대화</b>에서 시작합니다. 이후 요청은 모두 같은 대화창에 순서대로 보냅니다. 열 이름과 처음 5행을 보고 무엇을 알아볼 수 있을지 생각합니다.</p><details class="base"><summary>확인해야 할 결과 보기</summary><div class="bx"><table class="bt"><thead><tr><th>항목</th><th>기준</th></tr></thead><tbody><tr><td>파일명</td><td>train.csv</td></tr><tr><td>행 수</td><td>891행</td></tr><tr><td>열 수</td><td>12열</td></tr><tr><td>분석 대상</td><td>승객 891명</td></tr><tr><td>주요 분석 변수</td><td>생존 여부</td></tr></tbody></table></div></details></div>
+<p class="sec">STEP 01-2 · 가설 세우기</p>
+<div class="card" id="hyp"><div class="ch"><span class="id">STEP 01-2</span><h3>분석으로 검증할 가설을 직접 씁니다</h3><span class="where">AI에게 묻지 않고</span></div><div class="inb"><p class="guide">가설은 <b>비교 대상</b>과 <b>예상</b>이 들어간 한 문장입니다. 열 이름과 처음 5행을 보고 세 개를 씁니다.</p><div class="rowx hyp"><span class="no">1</span><div class="in"><div class="fld"><span>가설</span><input type="text" data-k="h1h" placeholder="예: 여성의 생존율이 남성보다 높을 것이다"></div><div class="fld"><span>예상</span><input type="text" data-k="h1e" placeholder="예: 2배 이상"></div></div></div><div class="rowx hyp"><span class="no">2</span><div class="in"><div class="fld"><span>가설</span><input type="text" data-k="h2h" placeholder="예: 객실 등급이 높을수록 생존율이 높을 것이다"></div><div class="fld"><span>예상</span><input type="text" data-k="h2e" placeholder="예: 1등실이 가장 높음"></div></div></div><div class="rowx hyp"><span class="no">3</span><div class="in"><div class="fld"><span>가설</span><input type="text" data-k="h3h" placeholder="예: 어린이의 생존율이 어른보다 높을 것이다"></div><div class="fld"><span>예상</span><input type="text" data-k="h3e" placeholder="예: 10%p 이상 높음"></div></div></div><div class="btns"><button type="button" class="btn line" id="hypEg">예시로 채우기</button></div></div></div>
+<p class="sec">STEP 01-3 · 필요한 열 파악하기</p>
+<div class="card" id="s013"><div class="ch"><span class="id">STEP 01-3</span><h3>가설마다 어떤 열이 필요한지 확인합니다</h3><span class="where">같은 대화</span><button type="button" class="cp" data-cp="s013">복사</button></div><pre data-p="s013"></pre><p class="tip">위에 쓴 가설이 <span style="background:#fff3c4;padding:0 3px;border-radius:3px">노란 칸</span>에 들어갑니다. 가설을 하나 이상 쓰면 복사 단추가 켜집니다.</p><details class="base"><summary>예시 가설에 필요한 열 보기</summary><div class="bx"><table class="bt"><thead><tr><th>가설</th><th>필요한 열</th></tr></thead><tbody><tr><td>여성의 생존율이 남성보다 높을 것이다</td><td>Sex, Survived</td></tr><tr><td>객실 등급이 높을수록 생존율이 높을 것이다</td><td>Pclass, Survived</td></tr><tr><td>어린이의 생존율이 어른보다 높을 것이다</td><td>Age, Survived</td></tr></tbody></table></div></details></div>
+<div class="card" id="cols"><div class="ch"><span class="id">정리</span><h3>가설마다 필요한 열을 적어 둡니다</h3><span class="where">여기에 적기</span></div><div class="inb"><p class="guide">AI의 답을 보고 가설마다 쓸 열을 적습니다. 이 열들이 다음 단계에서 <b>먼저 살펴볼 열</b>입니다.</p><div class="rowx"><span class="no">1</span><div class="in"><div class="pick" data-hyp="1"></div><input type="text" data-k="n1" placeholder="예: Sex, Survived"></div></div><div class="rowx"><span class="no">2</span><div class="in"><div class="pick" data-hyp="2"></div><input type="text" data-k="n2" placeholder="예: Sex, Survived"></div></div><div class="rowx"><span class="no">3</span><div class="in"><div class="pick" data-hyp="3"></div><input type="text" data-k="n3" placeholder="예: Sex, Survived"></div></div></div></div>
+</div></section>
+<section class="mod" data-k="2" style="--acc:#254fad;--soft-acc:#e8eefb">
+<div class="mhead"><h2>STEP 02 ~ 02-A · 데이터 준비</h2><p>데이터의 구조와 품질을 확인한 뒤, 전처리 방법을 정합니다.</p></div>
+<aside class="flow"><p class="f-top">요청 순서</p><ol><li class=""><span class="f-dot">1</span><button class="f-node" data-go="s021"><span class="f-t">열의 의미와 유형</span><span class="f-s">STEP 02-1</span></button></li><li class=""><span class="f-dot">2</span><button class="f-node" data-go="s022"><span class="f-t">결측값</span><span class="f-s">STEP 02-2</span></button></li><li class=""><span class="f-dot">3</span><button class="f-node" data-go="s023"><span class="f-t">숫자 열과 이상한 값</span><span class="f-s">STEP 02-3</span></button></li><li class=""><span class="f-dot">4</span><button class="f-node" data-go="s02a1"><span class="f-t">결측값 처리 방법</span><span class="f-s">STEP 02-A-1</span></button></li><li class=""><span class="f-dot">5</span><button class="f-node" data-go="s02a2"><span class="f-t">이상값 기준</span><span class="f-s">STEP 02-A-2</span></button></li><li class=""><span class="f-dot">6</span><button class="f-node" data-go="s02a3"><span class="f-t">중복 확인</span><span class="f-s">STEP 02-A-3</span></button></li><li class=""><span class="f-dot">7</span><button class="f-node" data-go="s02a4"><span class="f-t">전처리 계획 표</span><span class="f-s">STEP 02-A-4</span></button></li><li class="end"><span class="f-dot">8</span><button class="f-node" data-go="s02a5"><span class="f-t">승인하고 실행</span><span class="f-s">STEP 02-A-5</span><span class="f-w work">승인 후 진행</span></button></li></ol></aside>
+<div class="mbody">
+<p class="sec" style="margin-top:0">STEP 02 · 데이터 개요 파악</p>
+<div class="card" id="s021"><div class="ch"><span class="id">STEP 02-1</span><h3>열의 의미와 데이터 유형을 확인합니다</h3><span class="where">같은 대화</span><button type="button" class="cp" data-cp="s021">복사</button></div><pre data-p="s021"></pre><p class="tip">가설 세우기에서 쓴 <b>같은 대화창</b>에 이어서 보냅니다.</p><details class="base"><summary>데이터 항목 보기</summary><div class="bx"><table class="bt"><thead><tr><th>열 이름</th><th>의미</th></tr></thead><tbody><tr><td>PassengerId</td><td>승객 고유번호</td></tr><tr><td>Survived</td><td>생존 여부(0 사망, 1 생존)</td></tr><tr><td>Pclass</td><td>객실 등급</td></tr><tr><td>Name</td><td>승객 이름</td></tr><tr><td>Sex</td><td>성별</td></tr><tr><td>Age</td><td>나이</td></tr><tr><td>SibSp</td><td>동반한 형제자매 및 배우자 수</td></tr><tr><td>Parch</td><td>동반한 부모 및 자녀 수</td></tr><tr><td>Ticket</td><td>탑승권 번호</td></tr><tr><td>Fare</td><td>탑승 요금</td></tr><tr><td>Cabin</td><td>객실 번호</td></tr><tr><td>Embarked</td><td>승선 항구</td></tr></tbody></table></div></details></div>
+<div class="card" id="s022"><div class="ch"><span class="id">STEP 02-2</span><h3>결측값의 개수와 비율을 확인합니다</h3><span class="where">같은 대화</span><button type="button" class="cp" data-cp="s022">복사</button></div><pre data-p="s022"></pre><details class="base"><summary>결측값 기준 보기</summary><div class="bx"><table class="bt"><thead><tr><th>항목</th><th class="n">결측값</th><th class="n">결측률</th></tr></thead><tbody><tr><td>Age</td><td class="n">177개</td><td class="n">19.9%</td></tr><tr><td>Cabin</td><td class="n">687개</td><td class="n">77.1%</td></tr><tr><td>Embarked</td><td class="n">2개</td><td class="n">0.2%</td></tr><tr><td>나머지 항목</td><td class="n">0개</td><td class="n">0%</td></tr></tbody></table></div></details></div>
+<div class="card" id="s023"><div class="ch"><span class="id">STEP 02-3</span><h3>숫자 열의 범위와 이상해 보이는 값을 확인합니다</h3><span class="where">같은 대화</span><button type="button" class="cp" data-cp="s023">복사</button></div><pre data-p="s023"></pre><p class="tip">아직 원본을 고치거나 지우지 않습니다. 확인만 합니다.</p></div>
+<p class="sec">STEP 02-A · 데이터 전처리</p>
+<div class="card" id="s02a1"><div class="ch"><span class="id">STEP 02-A-1</span><h3>결측값을 어떻게 처리할지 방법을 비교합니다</h3><span class="where">같은 대화</span><button type="button" class="cp" data-cp="s02a1">복사</button></div><pre data-p="s02a1"></pre></div>
+<div class="card" id="s02a2"><div class="ch"><span class="id">STEP 02-A-2</span><h3>이상값을 판단하는 기준을 정합니다</h3><span class="where">같은 대화</span><button type="button" class="cp" data-cp="s02a2">복사</button></div><pre data-p="s02a2"></pre></div>
+<div class="card" id="s02a3"><div class="ch"><span class="id">STEP 02-A-3</span><h3>중복 데이터가 있는지 확인합니다</h3><span class="where">같은 대화</span><button type="button" class="cp" data-cp="s02a3">복사</button></div><pre data-p="s02a3"></pre></div>
+<div class="card" id="s02a4"><div class="ch"><span class="id">STEP 02-A-4</span><h3>전처리 계획을 표로 받습니다</h3><span class="where">같은 대화</span><button type="button" class="cp" data-cp="s02a4">복사</button></div><pre data-p="s02a4"></pre><p class="tip">계획만 받습니다. 전처리는 계획을 확인하고 승인한 뒤에 진행합니다.</p><details class="base"><summary>전처리 방법 예시 보기</summary><div class="bx"><table class="bt"><thead><tr><th>항목</th><th>문제점</th><th>처리 방법 예시</th></tr></thead><tbody><tr><td>나이</td><td>177명 누락</td><td>연령 분석에서만 제외</td></tr><tr><td>객실 번호</td><td>687명 누락</td><td>객실 번호를 사용하지 않는 분석에서는 유지</td></tr><tr><td>승선 항구</td><td>2명 누락</td><td>해당 항목 분석 시 별도 처리</td></tr><tr><td>높은 탑승 요금</td><td>이상값 가능성</td><td>실제 고액 요금인지 확인 후 판단</td></tr></tbody></table><p class="bnote">나이가 누락된 177명을 데이터 전체에서 지우면 성별 생존율과 객실 등급별 생존율까지 달라질 수 있습니다. 분석 목적에 따라 처리 방법을 정합니다.</p></div></details></div>
+<div class="card" id="s02a5"><div class="ch"><span class="id">STEP 02-A-5</span><h3>승인한 방법으로 전처리를 진행합니다</h3><span class="where">같은 대화</span><button type="button" class="cp" data-cp="s02a5">복사</button></div><pre data-p="s02a5"></pre><p class="tip">계획에서 바꾸고 싶은 것이 있으면 <b>먼저 고쳐 달라고 한 뒤</b> 이 요청을 보냅니다.</p></div>
+</div></section>
+<section class="mod" data-k="3" style="--acc:#aa2d00;--soft-acc:#fbece6">
+<div class="mhead"><h2>STEP 03 · AI의 분석 결과 검증</h2><p>AI가 실제 데이터를 계산했는지 확인합니다.</p></div>
+<aside class="flow"><p class="f-top">요청 순서</p><ol><li class="key"><span class="f-dot">1</span><button class="f-node" data-go="s03"><span class="f-t">실행한 코드 확인</span><span class="f-s">STEP 03</span><span class="f-w work">가장 중요</span></button></li><li class="end"><span class="f-dot">2</span><button class="f-node" data-go="chk3"><span class="f-t">세 가지 확인</span><span class="f-s">직접 표시</span></button></li></ol></aside>
+<div class="mbody">
+<p class="sec" style="margin-top:0">STEP 03 · 실행 코드와 재계산</p>
+<div class="card" id="s03"><div class="ch"><span class="id">STEP 03</span><h3>실제로 실행한 코드를 보고, 다시 실행해 같은 숫자가 나오는지 확인합니다</h3><span class="where">같은 대화</span><button type="button" class="cp" data-cp="s03">복사</button></div><pre data-p="s03"></pre><p class="tip">앞 단계의 답이 나온 <b>바로 뒤</b>에 보냅니다.</p><details class="base"><summary>검증 예시 보기</summary><div class="bx"><table class="bt"><thead><tr><th>구분</th><th class="n">인원</th></tr></thead><tbody><tr><td>전체 승객</td><td class="n">891명</td></tr><tr><td>생존자</td><td class="n">342명</td></tr><tr><td>사망자</td><td class="n">549명</td></tr><tr><td><b>전체 생존율</b></td><td class="n"><b>38.4%</b></td></tr></tbody></table><p class="bnote">생존 여부가 0과 1이므로 평균을 내면 생존율이 됩니다. 342 ÷ 891 × 100 = 38.38%</p></div></details></div>
+<div class="card" id="chk3"><div class="ch"><span class="id">확인</span><h3>반드시 확인할 세 가지</h3><span class="where">확인하면 누르기</span></div><div class="inb"><div class="status"><span data-chk="k1">실제로 실행한 코드가 보이는가?</span><span data-chk="k2">코드의 파일명과 열 이름이 원본과 일치하는가?</span><span data-chk="k3">같은 코드를 다시 실행했을 때 같은 숫자가 나오는가?</span></div></div></div>
+</div></section>
+<section class="mod" data-k="4" style="--acc:#0a2e0e;--soft-acc:#e9f3ea">
+<div class="mhead"><h2>STEP 04 ~ 06 · 분석과 시각화</h2><p>성별, 객실 등급, 나이대에 따라 생존율이 다른지 보고, 결과를 해석합니다.</p></div>
+<aside class="flow"><p class="f-top">요청 순서</p><ol><li class=""><span class="f-dot">1</span><button class="f-node" data-go="myhyp"><span class="f-t">검증할 가설</span><span class="f-s">내가 쓴 것</span></button></li><li class=""><span class="f-dot">2</span><button class="f-node" data-go="s04"><span class="f-t">성별 생존율</span><span class="f-s">STEP 04</span></button></li><li class=""><span class="f-dot">3</span><button class="f-node" data-go="s05"><span class="f-t">객실 등급별 생존율</span><span class="f-s">STEP 05</span></button></li><li class="key"><span class="f-dot">4</span><button class="f-node" data-go="s06"><span class="f-t">상관관계 분석</span><span class="f-s">STEP 06</span><span class="f-w work">핵심 요청</span></button></li><li class="end"><span class="f-dot">5</span><button class="f-node" data-go="s06b"><span class="f-t">연령대별 생존율</span><span class="f-s">STEP 06 이어서</span></button></li></ol></aside>
+<div class="mbody">
+<p class="sec" style="margin-top:0">검증할 가설</p>
+<div class="card" id="myhyp"><div class="ch"><span class="id">내 가설</span><h3>이 단계에서 검증할 가설입니다</h3><span class="where">가설 세우기에서 쓴 것</span></div><div class="inb"><p class="guide">분석 결과가 나올 때마다 <b>내 예상과 같은지</b> 맞춰 봅니다.</p><div class="pick" data-hyp="1" data-full="1" style="margin-bottom:6px"></div><div class="pick" data-hyp="2" data-full="1" style="margin-bottom:6px"></div><div class="pick" data-hyp="3" data-full="1" style="margin-bottom:6px"></div></div></div>
+<p class="sec">STEP 04 · 성별 생존율 분석 및 시각화</p>
+<div class="card" id="s04"><div class="ch"><span class="id">STEP 04</span><h3>성별에 따라 생존율에 차이가 있는지 확인합니다</h3><span class="where">같은 대화</span><button type="button" class="cp" data-cp="s04">복사</button></div><pre data-p="s04"></pre><p class="tip">그래프의 축, 범위, 표시 자릿수를 요청문에서 정해 줍니다.</p><details class="base"><summary>확인할 결과 보기</summary><div class="bx"><table class="bt"><thead><tr><th>성별</th><th class="n">승객 수</th><th class="n">생존자 수</th><th class="n">생존율</th></tr></thead><tbody><tr><td>여성</td><td class="n">314명</td><td class="n">233명</td><td class="n"><b>74.2%</b></td></tr><tr><td>남성</td><td class="n">577명</td><td class="n">109명</td><td class="n"><b>18.9%</b></td></tr></tbody></table><p class="bnote">여성의 생존율이 남성보다 약 55.3%p 높았습니다.</p></div></details></div>
+<p class="sec">STEP 05 · 객실 등급별 생존율 분석</p>
+<div class="card" id="s05"><div class="ch"><span class="id">STEP 05</span><h3>객실 등급에 따른 생존율 차이를 확인합니다</h3><span class="where">같은 대화</span><button type="button" class="cp" data-cp="s05">복사</button></div><pre data-p="s05"></pre><p class="tip">앞의 성별 그래프와 <b>같은 형식</b>으로 그리게 합니다.</p><details class="base"><summary>확인할 결과 보기</summary><div class="bx"><table class="bt"><thead><tr><th>객실 등급</th><th class="n">승객 수</th><th class="n">생존자 수</th><th class="n">생존율</th></tr></thead><tbody><tr><td>1등실</td><td class="n">216명</td><td class="n">136명</td><td class="n"><b>63.0%</b></td></tr><tr><td>2등실</td><td class="n">184명</td><td class="n">87명</td><td class="n"><b>47.3%</b></td></tr><tr><td>3등실</td><td class="n">491명</td><td class="n">119명</td><td class="n"><b>24.2%</b></td></tr></tbody></table><p class="bnote">객실 등급이 높을수록 생존율이 높은 경향이 나타났습니다.</p></div></details></div>
+<p class="sec">STEP 06 · 상관관계 분석 및 종합 해석</p>
+<div class="card" id="s06"><div class="ch"><span class="id">STEP 06</span><h3>생존 여부와 관련이 큰 변수를 찾고 결과를 해석합니다</h3><span class="where">같은 대화</span><button type="button" class="cp" data-cp="s06">복사</button></div><pre data-p="s06"></pre><p class="tip">상관관계가 있다고 원인이라고 단정하지 않게 합니다.</p><details class="base"><summary>상관계수 결과 보기</summary><div class="bx"><table class="bt"><thead><tr><th>변수</th><th class="n">상관계수</th><th>해석</th></tr></thead><tbody><tr><td>성별(여성)</td><td class="n">+0.54</td><td>여성의 생존율이 높음</td></tr><tr><td>객실 등급</td><td class="n">-0.34</td><td>등급 번호가 커질수록 생존율이 낮음</td></tr><tr><td>탑승 요금</td><td class="n">+0.26</td><td>요금이 높을수록 생존율이 높은 경향</td></tr><tr><td>나이</td><td class="n">-0.08</td><td>나이와 생존 여부의 선형 관계가 약함</td></tr></tbody></table></div></details></div>
+<div class="card" id="s06b"><div class="ch"><span class="id">STEP 06</span><h3>나이대로 나눠 생존율을 분석합니다</h3><span class="where">같은 대화</span><button type="button" class="cp" data-cp="s06b">복사</button></div><pre data-p="s06b"></pre><p class="tip">나이가 누락된 승객은 따로 표시하고, 분석에 쓴 인원 수를 함께 받습니다.</p></div>
+</div></section>
+<section class="mod" data-k="5" style="--acc:#8a6200;--soft-acc:#fbf3df">
+<div class="mhead"><h2>STEP 07 ~ 08 · 대시보드와 보고서</h2><p>분석한 그래프를 대시보드 한 화면에 모으고, 결과와 해석을 보고서로 정리합니다.</p></div>
+<aside class="flow"><p class="f-top">요청 순서</p><ol><li class=""><span class="f-dot">1</span><button class="f-node" data-go="design"><span class="f-t">design.md 붙여 넣기</span><span class="f-s">디자인 기준</span></button></li><li class="key"><span class="f-dot">2</span><button class="f-node" data-go="s07d"><span class="f-t">대시보드 만들기</span><span class="f-s">STEP 07</span><span class="f-w ">결과물</span></button></li><li class=""><span class="f-dot">3</span><button class="f-node" data-go="s07e"><span class="f-t">대시보드 확인</span><span class="f-s">STEP 07 이어서</span></button></li><li class="key"><span class="f-dot">4</span><button class="f-node" data-go="s08"><span class="f-t">분석 보고서</span><span class="f-s">STEP 08</span><span class="f-w ">결과물</span></button></li><li class="end"><span class="f-dot">5</span><button class="f-node" data-go="prin"><span class="f-t">핵심 원칙</span><span class="f-s">여덟 가지</span></button></li></ol></aside>
+<div class="mbody">
+<p class="sec" style="margin-top:0">STEP 07 · 대시보드 만들기</p>
+<div class="card" id="design"><div class="ch"><span class="id">준비</span><h3>design.md의 내용을 붙여 넣습니다</h3><span class="where">여기에 붙여 넣기</span></div><div class="inb"><p class="guide"><b>design.md</b> 파일을 열어 내용을 모두 복사한 뒤 아래 칸에 붙여 넣습니다. 붙여 넣은 내용이 대시보드 요청문에 들어갑니다.</p><textarea class="tall" style="min-height:130px" data-k="design" placeholder="design.md의 내용을 여기에 붙여 넣습니다"></textarea><p class="guide" id="designLen" style="margin-top:6px"></p></div></div>
+<div class="card" id="s07d"><div class="ch"><span class="id">STEP 07</span><h3>분석한 그래프를 대시보드 한 화면에 모읍니다</h3><span class="where">같은 대화</span><button type="button" class="cp" data-cp="s07d">복사</button></div><pre data-p="s07d"></pre><p class="tip">design.md를 붙여 넣으면 복사 단추가 켜집니다. 화면에는 앞부분만 보이지만 <b>복사할 때는 전체</b>가 들어갑니다. 대시보드에는 제목, 그래프 번호, 그래프 제목, 그래프만 넣습니다. 설명은 보고서에 넣습니다.</p></div>
+<div class="card" id="s07e"><div class="ch"><span class="id">STEP 07</span><h3>대시보드가 분석 결과와 같은지 확인합니다</h3><span class="where">같은 대화</span><button type="button" class="cp" data-cp="s07e">복사</button></div><pre data-p="s07e"></pre><p class="tip">만든 대시보드를 열어 창 너비를 줄여 보고, 막대에 마우스를 올려 값이 맞는지 한두 개 직접 확인합니다.</p></div>
+<p class="sec">STEP 08 · 분석 보고서</p>
+<div class="card" id="s08"><div class="ch"><span class="id">STEP 08</span><h3>지금까지의 분석 결과를 보고서로 정리합니다</h3><span class="where">같은 대화</span><button type="button" class="cp" data-cp="s08">복사</button></div><pre data-p="s08"></pre><p class="tip">모든 수치에 계산 근거가 있는지, 사실과 추측이 나뉘어 있는지 확인합니다.</p></div>
+<p class="sec">핵심 원칙</p>
+<div class="card" id="prin"><div class="ch"><span class="id">원칙</span><h3>여덟 가지 원칙</h3><span class="where">다른 데이터에도 그대로</span></div><div class="inb"><table class="bt"><thead><tr><th>원칙</th><th>핵심 내용</th></tr></thead><tbody><tr><td>데이터 확보</td><td>실제 데이터를 불러왔는지 확인</td></tr><tr><td>데이터 이해</td><td>각 열의 의미와 구조부터 파악</td></tr><tr><td>데이터 품질</td><td>결측값과 이상값을 먼저 확인</td></tr><tr><td>단계별 분석</td><td>한 번에 모든 분석을 요청하지 않기</td></tr><tr><td>시각화</td><td>그래프 종류, 제목, 축, 표시 단위 지정</td></tr><tr><td>결과 검증</td><td>실제 실행 코드와 계산 근거 확인</td></tr><tr><td>결과 해석</td><td>상관관계와 인과관계 구분</td></tr><tr><td>분석 한계</td><td>표본의 범위와 누락된 데이터 명시</td></tr></tbody></table><p class="guide" style="margin-top:10px">이 데이터는 당시 전체 탑승자 약 2,200명 가운데 891명의 기록입니다. 결과를 전체 탑승자에게 그대로 적용하는 데에는 한계가 있습니다. 같은 절차를 채용 데이터, 설문조사, 매출 데이터 분석에도 쓸 수 있습니다.</p></div></div>
+</div></section>
+<section class="mod" data-k="6" style="--acc:#4a5565;--soft-acc:#eef0f3">
+<div class="mhead"><h2>부록 · 분석 결과 재현하기</h2><p>시간이 남을 때 진행합니다. 분석 과정을 코드로 받아 직접 실행해 같은 결과가 나오는지 확인합니다.</p></div>
+<aside class="flow"><p class="f-top">요청 순서</p><ol><li class="key"><span class="f-dot">1</span><button class="f-node" data-go="s07"><span class="f-t">코랩용 코드 받기</span><span class="f-s">부록</span><span class="f-w ">선택</span></button></li><li class="end"><span class="f-dot">2</span><button class="f-node" data-go="colab"><span class="f-t">코랩에서 실행</span><span class="f-s">셀 순서대로</span></button></li></ol></aside>
+<div class="mbody">
+<p class="sec" style="margin-top:0">부록 · 구글 코랩에서 결과 재현하기</p>
+<div class="card" id="s07"><div class="ch"><span class="id">부록</span><h3>ChatGPT가 쓴 코드를 받아 직접 실행해 봅니다</h3><span class="where">같은 대화</span><button type="button" class="cp" data-cp="s07">복사</button></div><pre data-p="s07"></pre><p class="tip">분석에 쓴 <b>같은 대화창</b>에 보냅니다.</p></div>
+<div class="card" id="colab"><div class="ch"><span class="id">실행</span><h3>받은 코드를 코랩에서 셀 순서대로 실행합니다</h3><span class="where">Google Colab</span><a class="dlbtn" href="https://colab.research.google.com/" target="_blank" rel="noopener">Colab 열기</a></div><div class="inb"><p class="guide">실행 결과의 숫자가 ChatGPT가 보여 준 숫자와 <b>같은지</b> 맞춰 봅니다. 다르면 어느 단계에서 달라졌는지 찾습니다.</p></div></div>
+</div></section>
+
+  </main>
+  <footer>KY-Vision AI 데이터분석 과정 · 타이타닉 실습 페이지</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const P = {"s011": "캐글(Kaggle)의 타이타닉 데이터셋(train.csv)을 불러와 줘.\n\n1. 직접 내려받을 수 있으면 내려받아서 진행해 줘.\n2. 불가능하면 나에게 파일 업로드를 요청해 줘.\n3. 데이터를 불러온 후 몇 행, 몇 열인지 알려 줘.\n4. 전체 열 이름을 알려 줘.\n5. 처음 5행을 표로 보여 줘.\n6. 실제 사용한 데이터의 출처를 알려 줘.\n\n데이터를 확보하지 못했다면 임의로 생성하지 마.", "s03": "방금 답변을 만들 때 실제로 실행한\n파이썬 코드를 보여 줘.\n\n1. 사용한 파일명을 확인해 줘.\n2. 사용한 열 이름을 확인해 줘.\n3. 각 코드가 어떤 계산을 하는지 설명해 줘.\n4. 원본 데이터를 다시 불러와 코드를 재실행해 줘.\n5. 이전 분석 결과와 재실행 결과를 비교해 줘.\n6. 결과가 다르면 원인을 설명해 줘.\n\n실제로 실행하지 않은 코드는 실행하지 않았다고 표시해 줘.", "s04": "타이타닉 승객의 성별에 따른 생존율을 분석해 줘.\n\n1. 여성과 남성의 전체 승객 수를 계산해 줘.\n2. 성별 생존자 수와 생존율을 계산해 줘.\n3. 결과를 표로 정리해 줘.\n4. 성별 생존율을 막대그래프로 그려 줘.\n\n그래프 작성 조건\n- 가로축은 성별\n- 세로축은 생존율(%)\n- 세로축 범위는 0~100%\n- 막대 위에 생존율 표시\n- 소수점 첫째 자리까지 표시\n- 그래프 제목과 축 이름 표시\n\n분석 결과를 세 문장 이내로 설명해 줘.\n실제로 실행한 코드도 보여 줘.", "s05": "객실 등급(Pclass)에 따른 생존율을 분석해 줘.\n\n1. 객실 등급을 1등실, 2등실, 3등실로 구분해 줘.\n2. 등급별 승객 수를 계산해 줘.\n3. 등급별 생존자 수와 생존율을 계산해 줘.\n4. 결과를 표로 정리해 줘.\n5. 등급별 생존율을 막대그래프로 그려 줘.\n\n그래프는 앞에서 작성한 성별 생존율 그래프와\n동일한 형식으로 만들어 줘.\n\n각 등급의 차이를 설명하고,\n실제로 실행한 코드도 함께 보여 줘.", "s06": "생존 여부(Survived)와 다른 변수들의 관계를 분석해 줘.\n\n1. 숫자 변수와 생존 여부의 상관계수를 계산해 줘.\n2. 상관계수의 절댓값이 큰 순서대로 표를 정리해 줘.\n3. 성별은 여성 1, 남성 0으로 변환해서 분석해 줘.\n4. 성별, 객실 등급별, 나이대별 생존율을 비교해 줘.\n5. 분석 결과를 이해하기 쉽게 시각화해 줘.\n6. 실제 실행한 파이썬 코드를 함께 보여 줘.\n7. 분석 결과를 종합해서 핵심 발견을 정리해 줘.\n\n주의사항\n- 상관관계가 있다고 원인이라고 단정하지 마.\n- 데이터에서 확인한 사실과 추측을 구분해 줘.\n- 데이터만으로 알 수 없는 내용은\n  [추가 확인 필요]라고 표시해 줘.", "s06b": "나이(Age)를 다음 연령대로 구분해서 생존율을 분석해 줘.\n\n- 0~12세\n- 13~18세\n- 19~30세\n- 31~40세\n- 41~50세\n- 51~60세\n- 61세 이상\n\n소수로 기록된 나이도 빠지지 않도록 구간 기준을 명시해 줘.\n\n각 연령대별 승객 수, 생존자 수, 생존율을\n표와 막대그래프로 보여 줘.\n\n나이가 누락된 승객은 별도로 표시하고,\n분석에 사용한 인원 수도 알려 줘.", "s07": "지금까지 진행한 데이터 분석 과정을\n구글 코랩에서 실행할 수 있는 파이썬 코드로 정리해 줘.\n\n다음 순서로 코드를 구분해 줘.\n\n1. 라이브러리 불러오기\n2. CSV 파일 업로드\n3. 데이터 개요 확인\n4. 결측값 및 이상값 확인\n5. 데이터 전처리\n6. 전체 생존율 계산\n7. 성별 생존율 분석\n8. 객실 등급별 생존율 분석\n9. 연령대별 생존율 분석\n10. 상관관계 분석 및 시각화\n\n각 단계는 별도의 코드 셀로 구성해 줘.\n코드마다 초보자도 이해할 수 있는 한글 주석을 넣어 줘.\n처음부터 순서대로 실행할 수 있도록 작성해 줘.", "s08": "지금까지 분석한 결과를 바탕으로\n타이타닉 데이터 분석 보고서를 작성해 줘.\n\n보고서 목차\n\n1. 분석 목적\n2. 데이터 개요\n3. 데이터 품질 및 전처리\n4. 기초통계 분석\n5. 성별 생존율 분석\n6. 객실 등급별 생존율 분석\n7. 연령대별 생존율 분석\n8. 상관관계 분석\n9. 주요 분석 결과\n10. 분석의 한계 및 추가 분석 제안\n\n작성 조건\n\n- 분석 결과는 표와 그래프를 활용할 것\n- 모든 수치에 계산 근거를 제시할 것\n- 확인된 사실과 추측을 구분할 것\n- 분석에 사용한 데이터의 출처를 명시할 것\n- 데이터에서 확인할 수 없는 내용은 지어내지 말 것\n- 전문용어는 초보자가 이해할 수 있도록 설명할 것\n- 마지막에 수치 검증 결과를 표로 정리할 것", "s00": "아래 지침을 모든 분석 과정에 적용해 줘.\n\n1. 실제 데이터를 기반으로 분석할 것.\n2. 데이터를 확보하지 못했다면 임의로 생성하지 말 것.\n3. 파이썬을 사용하여 실제로 계산할 것.\n4. 실제로 실행한 코드를 공개할 것.\n5. 모든 분석 결과에 계산 근거를 제시할 것.\n6. 원본 데이터는 수정하지 않고 보존할 것.\n7. 결측값과 이상값을 임의로 삭제하거나 변경하지 말 것.\n8. 분석 결과는 표와 그래프를 활용하여 표현할 것.\n9. 확인된 사실과 추측을 구분할 것.\n10. 상관관계를 인과관계로 단정하지 말 것.\n11. 확인할 수 없는 내용은 [추가 확인 필요]로 표시할 것.\n12. 데이터 분석 초보자도 이해할 수 있도록 설명할 것.\n13. 한 번에 한 단계씩 진행할 것.\n14. 각 단계가 끝나면 결과를 보여 주고 승인을 받을 것.\n15. 내가 수정을 요청하면 해당 단계에서 수정할 것.\n16. 내가 '다음'이라고 하면 다음 단계로 넘어갈 것.\n17. 내가 '바로 진행'이라고 하면 나머지 단계를 순서대로 끝까지 진행할 것.", "s021": "불러온 타이타닉 데이터의 열을 설명해 줘.\n\n1. 각 열이 무엇을 의미하는지 설명해 줘.\n2. 열별 데이터 유형을 알려 줘.\n3. 결과는 초보자도 이해할 수 있도록 표로 정리해 줘.\n\n아직 원본 데이터를 수정하거나 삭제하지 마.", "s022": "타이타닉 데이터의 결측값을 확인해 줘.\n\n1. 열마다 결측값이 몇 개인지 세어 줘.\n2. 결측값의 비율도 계산해 줘.\n3. 결측값이 많은 순서대로 표로 정리해 줘.\n\n아직 원본 데이터를 수정하거나 삭제하지 마.", "s023": "타이타닉 데이터의 숫자 열을 확인해 줘.\n\n1. 숫자 열의 최솟값, 최댓값, 평균을 표로 정리해 줘.\n2. 이상해 보이는 값이 있으면 이유와 함께 알려 줘.\n\n아직 원본 데이터를 수정하거나 삭제하지 마.", "s02a1": "앞에서 확인한 결측값의 처리 방법을 제안해 줘.\n\n1. 결측값이 있는 열을 정리해 줘.\n2. 열마다 삭제, 채움, 유지 세 가지 방법을 비교해 줘.\n3. 각 방법의 장단점과 분석 결과에 미치는 영향을 설명해 줘.\n\n아직 아무것도 바꾸지 마. 원본 데이터는 보존해 줘.", "s02a2": "앞에서 이상해 보인다고 한 값의 처리 방법을 제안해 줘.\n\n1. 이상값을 판단하는 기준을 제안해 줘.\n2. 그 기준에 해당하는 값의 처리 방법을 제안해 줘.\n\n아직 아무것도 바꾸지 마. 원본 데이터는 보존해 줘.", "s02a3": "중복 데이터가 있는지 확인해 줘.\n\n1. 모든 열의 값이 같은 행이 있는지 확인해 줘.\n2. 승객 고유번호(PassengerId)가 겹치는 행이 있는지 확인해 줘.\n3. 있으면 몇 건인지 알려 주고, 지우지는 마.", "s02a4": "지금까지 확인한 내용으로 전처리 계획을 표로 보여 줘.\n\n1. 항목, 문제점, 처리 방법을 한 줄씩 적어 줘.\n2. 결측값, 이상값, 중복을 모두 넣어 줘.\n3. 아직 전처리는 진행하지 마. 내가 승인한 후에 진행해 줘.\n\n원본 데이터는 보존해 줘."};
+const TABS = [
+  {k:'0', b:'시작', name:'절차와 데이터', c:'#181d26'},
+  {k:'1', b:'1', name:'가설 세우기', c:'#5b2a86'},
+  {k:'2', b:'2', name:'데이터 준비', c:'#254fad'},
+  {k:'3', b:'3', name:'결과 검증', c:'#aa2d00'},
+  {k:'4', b:'4', name:'분석과 시각화', c:'#0a2e0e'},
+  {k:'5', b:'5', name:'대시보드와 보고서', c:'#8a6200'},
+  {k:'6', b:'부록', name:'결과 재현', c:'#4a5565'},
+];
+const KEY = 'kyvision-titanic-v2';
+const $ = id => document.getElementById(id);
+const $$ = s => [...document.querySelectorAll(s)];
+let st = {f:{}, tab:'0'};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.f) st = Object.assign(st, s); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const f = k => (st.f[k] || '').toString().trim();
+const tabs = $('tabs');
+TABS.forEach(t => {
+  const b = document.createElement('button');
+  b.style.setProperty('--c', t.c); b.setAttribute('role', 'tab'); b.dataset.k = t.k;
+  b.innerHTML = '<b>' + t.b + '</b>' + t.name;
+  b.onclick = () => { showTab(t.k); scrollTo({top: 0}); };
+  tabs.appendChild(b);
+});
+function showTab(k) {
+  st.tab = k; save();
+  [...tabs.children].forEach(b => b.setAttribute('aria-selected', b.dataset.k === k));
+  $$('.mod').forEach(m => m.classList.toggle('on', m.dataset.k === k));
+}
+const setNavH = () => document.documentElement.style.setProperty('--navh', (tabs.offsetHeight + 8) + 'px');
+addEventListener('resize', setNavH);
+$$('[data-go]').forEach(b => b.onclick = () => {
+  if (b.dataset.tab) showTab(b.dataset.tab);
+  const t = $(b.dataset.go); if (t) t.scrollIntoView({behavior: b.dataset.tab ? 'auto' : 'smooth', block:'start'});
+});
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const BL = '여기에 내가 쓴 가설이 들어갑니다';
+const HEG = [['여성의 생존율이 남성보다 높을 것이다', '2배 이상'], ['객실 등급이 높을수록 생존율이 높을 것이다', '1등실이 가장 높음'], ['어린이의 생존율이 어른보다 높을 것이다', '10%p 이상 높음']];
+function hypText() {
+  const rows = [1,2,3].filter(i => f('h' + i + 'h'));
+  if (!rows.length) return '⟦' + BL + '⟧';
+  return rows.map(i => '가설 ' + i + '. ⟦' + f('h' + i + 'h') + '⟧' + (f('h' + i + 'e') ? ' (예상: ⟦' + f('h' + i + 'e') + '⟧)' : '')).join('\n');
+}
+const BL2 = '여기에 design.md의 내용이 들어갑니다';
+function build(k, full) {
+  if (k === 's07d') { const d = f('design'); const shown = !d ? BL2 : (full || d.length <= 240 ? d : d.slice(0, 240) + ' … (모두 ' + d.length.toLocaleString() + '자, 복사할 때는 전체가 들어갑니다)');
+    return '지금까지 분석한 결과로 대시보드를 만들어 줘.\n\n[design.md]\n⟦' + shown + '⟧\n\n1. 위 design.md의 색, 글꼴, 간격, 구성 요소를 그대로 써 줘.\n2. 맨 위에 \'Titanic Data\'라는 제목을 넣어 줘.\n3. 이 대화에서 그린 그래프를 분석한 순서대로 넣어 줘. 숫자는 분석 결과 그대로 쓰고 새로 계산하지 마.\n4. 모든 그래프는 이미지로 붙이지 말고 HTML과 CSS로 직접 그려 줘.\n5. 화면 크기에 맞춰 그래프의 크기와 배치가 바뀌는 반응형으로 만들어 줘.\n6. 그래프의 막대나 점에 마우스를 올리면 그 항목의 이름과 값이 말풍선으로 보이고, 올린 항목만 진하게 강조되게 해 줘.\n7. 그래프마다 번호와 그래프 제목만 붙여 줘. 설명 문장, 결과표, 해석, 결론은 넣지 마.\n8. HTML 파일 하나로 저장해 줘.'; }
+  if (k === 's07e') return '방금 만든 대시보드가 이 대화의 분석 결과와 같은지 확인해 줘.\n\n1. 대시보드의 그래프마다 어느 분석의 그래프인지 표로 보여 줘.\n2. 그래프의 숫자가 분석 결과와 같은지 알려 줘.\n3. 제목, 그래프 번호, 그래프 제목, 그래프 말고 다른 글이 들어가 있으면 알려 줘.\n4. 이미지로 붙인 그래프가 있으면 알려 줘.\n5. 창 너비를 줄여도 그래프가 잘리지 않는지, 마우스를 올렸을 때 말풍선의 값이 맞는지 알려 줘.\n6. 고칠 것이 있으면 고치지 말고 먼저 알려 줘.';
+  if (k === 's02a5') return '방금 보여 준 전처리 계획을 승인할게. 계획대로 전처리를 진행해 줘.\n\n1. 원본 데이터는 보존하고 사본에서 진행해 줘.\n2. 전처리 전과 후의 행 수, 열 수, 결측값 개수를 표로 비교해 줘.\n3. 계획에 없는 처리는 하지 마.';
+  if (k === 's013') return '내 가설을 검증하는 데 필요한 열을 알려 줘.\n\n[내 가설]\n' + hypText() + '\n\n1. 가설마다 필요한 열과 그 열이 필요한 이유를 표로 정리해 줘.\n2. 그 열에 결측값이 있는지 알려 줘.\n3. 이 데이터로 확인할 수 없는 가설이 있으면 이유와 함께 알려 줘.\n4. 가설을 대신 만들거나 고치지 마.\n\n아직 분석은 하지 마.';
+  return P[k] || '';
+}
+const plain = t => t.replace(/[⟦⟧]/g, '');
+function drawPre() {
+  $$('pre[data-p]').forEach(p => { const t = build(p.dataset.p);
+    p.innerHTML = esc(t).replace(/⟦([\s\S]*?)⟧/g, (m, v) => '<span class="ph' + (v === BL || v === BL2 ? '' : ' var set') + '">' + v + '</span>');
+    const b = document.querySelector('.cp[data-cp="' + p.dataset.p + '"]'); if (b) b.disabled = t.indexOf(BL) >= 0 || t.indexOf(BL2) >= 0; });
+  const dl = $('designLen'); if (dl) dl.textContent = f('design') ? '붙여 넣은 내용: ' + f('design').length.toLocaleString() + '자' : '';
+}
+function drawPick() {
+  $$('.pick[data-hyp]').forEach(el => { const i = el.dataset.hyp, t = f('h' + i + 'h'), e = f('h' + i + 'e'); el.classList.toggle('on', !!t);
+    el.innerHTML = t ? '<b>가설 ' + i + '</b> · ' + esc(t) + (el.dataset.full && e ? ' <span style="color:var(--muted)">(예상: ' + esc(e) + ')</span>' : '') : '가설 ' + i + '이 비어 있습니다. 가설 세우기 탭에서 씁니다'; });
+}
+drawPre(); drawPick();
+$$('input[data-k],textarea[data-k]').forEach(el => {
+  el.value = st.f[el.dataset.k] || '';
+  el.addEventListener('input', () => { st.f[el.dataset.k] = el.value; save(); drawPre(); drawPick(); });
+});
+$('hypEg').onclick = () => {
+  const b = $('hypEg');
+  if ([1,2,3].some(i => f('h' + i + 'h')) && !b.dataset.armed) { b.dataset.armed = 1; b.textContent = '쓴 내용이 지워집니다. 한 번 더 누르면 채웁니다'; return; }
+  HEG.forEach((r, i) => { [['h', r[0]], ['e', r[1]]].forEach(([k, v]) => { st.f['h' + (i + 1) + k] = v; document.querySelector('[data-k="h' + (i + 1) + k + '"]').value = v; }); });
+  delete b.dataset.armed; b.textContent = '예시로 채우기'; save(); drawPre(); drawPick(); toast('예시 가설을 채웠습니다');
+};
+function render() { $$('[data-chk]').forEach(el => el.classList.toggle('ok', !!st.f[el.dataset.chk])); save(); }
+function copyText(t, btn) {
+  const done = () => { toast('복사했습니다. ChatGPT에 붙여 넣으세요'); if (btn) { btn.classList.add('done'); btn.textContent = '복사됨'; setTimeout(() => { btn.classList.remove('done'); btn.textContent = '복사'; }, 1600); } };
+  const fb = () => { const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) { toast('복사하지 못했습니다. 글을 직접 선택해 복사하세요'); } ta.remove(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, fb); else fb();
+}
+document.addEventListener('click', e => {
+  const ck = e.target.closest('[data-chk]');
+  if (ck) { st.f[ck.dataset.chk] = st.f[ck.dataset.chk] ? '' : '1'; render(); return; }
+  const b = e.target.closest('.cp'); if (b && b.dataset.cp && !b.disabled) copyText(plain(build(b.dataset.cp, true)), b);
+});
+let tt; function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1800); }
+$('dlAll').onclick = () => {
+  const ln = ['타이타닉 데이터 분석 실습 · 실습 기록', '이름: ' + (f('name') || '(적지 않음)'), '',
+    '[가설]', ...[1,2,3].map(i => i + '. ' + f('h' + i + 'h') + (f('h' + i + 'e') ? ' (예상: ' + f('h' + i + 'e') + ')' : '') + (f('n' + i) ? ' / 필요한 열: ' + f('n' + i) : '')), '',
+    '[검증 확인]',
+    '실행한 코드가 보이는가: ' + (st.f.k1 ? '확인' : '-'), '파일명과 열 이름이 원본과 일치하는가: ' + (st.f.k2 ? '확인' : '-'), '다시 실행해 같은 숫자가 나오는가: ' + (st.f.k3 ? '확인' : '-'),
+    ];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + ln.join('\r\n')], {type: 'text/plain;charset=utf-8'}));
+  a.download = '타이타닉_실습기록_' + (f('name') || '이름없음') + '.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+showTab(TABS.some(t => t.k === st.tab) ? st.tab : '0');
+render(); setNavH();
+</script>
+</body>
+</html>
