@@ -670,6 +670,15 @@
 .models table.mtab { font-size: 20px; }
 .models table.mtab th, .models table.mtab td { padding: 11px 12px; text-align: center; }
 .models .mcap { text-align: center; font-size: 15px; color: var(--muted); margin-top: 8px; }
+.slide.vid { padding: 0 !important; background: #000; }
+.slide.vid::before, .slide.vid::after { display: none !important; }
+.slide.vid video { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+.profile.solo { justify-content: center; gap: 72px; }
+.profile.solo .photo { width: 280px; height: 560px; background: none; border: none; }
+.profile.solo .photo img { object-fit: contain; }
+.profile.solo .info { flex: none; justify-content: center; }
+.profile.solo .name { font-size: 64px; }
+.profile.solo .role { font-size: 26px; margin-top: 14px; }
 </style>
 </head>
 <body>
@@ -714,26 +723,18 @@
     <aside class="notes">표지. 수강생이 자리에 앉는 동안 띄워 둔다.<br>오른쪽 그림은 Claude가 직접 그린 것이다(실제 데이터의 차트가 아니다).</aside>
   </section>
 
-  <section class="slide profile" data-id="O-2">
-    <!--
-      [사진 넣는 법]
-      1) 사진 파일을 assets 폴더에 넣는다. 예: assets/instructor.jpg (세로로 긴 사진이 잘 맞는다)
-      2) 아래 <div class="photo">를 다음 한 줄로 바꾼다.
-         <div class="photo has-photo"><img src="assets/instructor.jpg" alt="강사 사진"></div>
-    -->
-    <div class="photo">사진</div>
+  <section class="slide vid" data-id="O-1V">
+    <video src="assets/video/intro.mp4" preload="auto" playsinline></video>
+    <aside class="notes">표지에서 넘기면 영상이 처음부터 재생된다(약 15초). 영상이 끝난 뒤 한 번 더 넘기면 강사 소개로 간다.</aside>
+  </section>
+
+  <section class="slide profile solo" data-id="O-2">
+    <div class="photo has-photo"><img src="assets/img/instructor.png" alt="강사 사진"></div>
     <div class="info">
-      <!-- [내용 넣는 법] 아래 글자를 그대로 바꿔 쓴다. 바꾼 줄에서는 class의 placeholder를 지운다. -->
       <div>
-        <p class="name placeholder">이름</p>
-        <p class="role placeholder">소속 · 직함</p>
+        <p class="name">안기용</p>
+        <p class="role">EID 컨설팅 | AI 전문 강사</p>
       </div>
-      <ul>
-        <li class="placeholder">경력 또는 하는 일 1</li>
-        <li class="placeholder">경력 또는 하는 일 2</li>
-        <li class="placeholder">경력 또는 하는 일 3</li>
-      </ul>
-      <p class="contact placeholder">연락처 또는 이메일</p>
     </div>
     <aside class="notes">강사 소개. 짧게 소개하고 바로 실습 환경 확인으로 넘어간다.</aside>
   </section>
@@ -1739,6 +1740,21 @@
     if (!lb.classList.contains('open')) return;
     lb.classList.remove('open'); e.stopPropagation(); e.preventDefault();
   }, true);
+})();
+</script>
+<script>
+/* 영상 장표: 그 장표가 보이면 처음부터 재생하고, 벗어나면 멈춘다 */
+(function () {
+  var list = [].filter.call(document.querySelectorAll('.slide.vid'), function (s) { return !s.closest('#grid'); });
+  function sync(s) {
+    var v = s.querySelector('video'); if (!v) return;
+    if (s.classList.contains('is-active')) { try { v.currentTime = 0; } catch (e) {} var pr = v.play(); if (pr && pr.catch) pr.catch(function () { v.muted = true; v.play(); }); }
+    else { v.pause(); }
+  }
+  list.forEach(function (s) {
+    new MutationObserver(function () { sync(s); }).observe(s, { attributes: true, attributeFilter: ['class'] });
+    sync(s);
+  });
 })();
 </script>
 </body>
